@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>الاستاذ — اطلب من طاولتك</title>
+<link rel="icon" href="../icon-192.png">
+<meta name="theme-color" content="#d6ad47">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdfbf5;
+    --card:#ffffff;
+    --ink:#2b2110;
+    --muted:#8a7a56;
+    --accent:#d6ad47;      /* terracotta */
+    --accent-soft:rgba(214,173,71,.15);
+    --gold:#d6ad47;
+    --line:rgba(214,173,71,.28);
+    --shadow:0 8px 28px rgba(120,95,30,.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;
+    background:radial-gradient(circle at top,#f8f1de 0,#f6efdd 55%,#efe5cc 100%);background-attachment:fixed;color:var(--ink);
+    min-height:100dvh;display:flex;flex-direction:column;
+  }
+  .screen{display:none;flex-direction:column;min-height:100dvh;padding:20px 18px 28px}
+  .screen>*{flex-shrink:0}
+  .screen.active{display:flex}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .lang-pill{
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700;cursor:pointer
+  }
+  .table-pill{
+    display:flex;align-items:center;gap:8px;background:var(--accent-soft);
+    border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--accent)
+  }
+  .rate-pill{
+    display:flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;
+    border:1.5px solid rgba(214,173,71,.55);background:linear-gradient(150deg,#f3e7c2,#dfc98a);
+    color:#d6ad47;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:800
+  }
+  .rate-pill svg{fill:#d6ad47;stroke:#d6ad47;stroke-width:1.2;stroke-linejoin:round}
+  .table-pill .num{font-size:18px}
+
+    .brand{position:relative}
+  .rate-pill{position:absolute;left:16px;top:156px;width:42px;height:42px;padding:0;justify-content:center;border-radius:50%}
+  .rate-pill span{display:none}
+  .rate-pill svg{width:20px;height:20px}
+/* ---------- brand ---------- */
+  .brand{text-align:center;margin:10px 0 6px}
+  .logo-ring{
+    width:92px;height:92px;margin:0 auto 12px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffffff, #f6efdd);
+    border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow);
+  }
+  .logo-ring .logo-text{font-size:34px;font-weight:800;color:var(--gold);letter-spacing:1px}
+  .brand h1{font-size:26px;font-weight:800;letter-spacing:.5px}
+  .brand p{color:var(--muted);font-size:14px;margin-top:4px}
+
+  /* ---------- language screen ---------- */
+  .lang-title{text-align:center;margin:26px 0 6px;font-size:22px;font-weight:800}
+  .lang-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:26px}
+  .lang-card{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--card);border:1.5px solid var(--line);border-radius:20px;
+    padding:20px 22px;margin-bottom:14px;cursor:pointer;box-shadow:var(--shadow);
+    transition:transform .08s;
+  }
+  .lang-card:active{transform:scale(.98)}
+  .lang-card .badge{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;flex-shrink:0}
+  .lang-card .names{text-align:start}
+  .lang-card .names .main{font-size:20px;font-weight:800}
+  .lang-card .names .alt{font-size:13px;color:var(--muted);margin-top:2px}
+  .lang-card .go{
+    width:34px;height:34px;border-radius:50%;background:var(--accent);color:#241a05;
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800
+  }
+
+  /* ---------- home actions ---------- */
+  .hero{
+    background:linear-gradient(135deg,#d6ad47,#9c7c2c);color:#241a05;
+    border-radius:22px;padding:22px 20px;color:#fff;margin:16px 0 18px;box-shadow:var(--shadow);
+  }
+  .hero .hello{font-size:15px;opacity:.85}
+  .hero .table-big{font-size:34px;font-weight:800;margin-top:4px}
+  .hero .hint{font-size:12.5px;opacity:.85;margin-top:8px}
+
+  .actions{display:flex;flex-direction:column;gap:14px}
+  .action{
+    display:flex;align-items:center;gap:16px;text-align:start;
+    background:var(--card);border:1.5px solid var(--line);border-radius:20px;
+    padding:18px 20px;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+    width:100%;font-family:inherit;color:var(--ink);
+  }
+  .action:active{transform:scale(.98)}
+  .action .icon{
+    width:52px;height:52px;border-radius:16px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+    background:var(--accent-soft);
+  }
+  .action .txt{flex:1}
+  .action .txt .t{font-size:18px;font-weight:800}
+  .action .txt .s{font-size:13px;color:var(--muted);margin-top:3px}
+  .action .chev{color:var(--accent);font-size:22px;font-weight:800}
+
+  .footer{margin-top:auto;padding-top:24px;text-align:center;color:var(--muted);font-size:12px}
+  .footer b{color:var(--gold)}
+
+  /* ---------- menu ---------- */
+  .menu-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .back-btn{
+    width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--card);font-size:18px;cursor:pointer;color:var(--ink);flex-shrink:0
+  }
+  .menu-head h2{font-size:20px;font-weight:800;flex:1}
+
+  /* ---------- category grid ---------- */
+  .catgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:12px}
+  .cattile{
+    position:relative;border:1px solid rgba(214,173,71,.38);border-radius:20px;cursor:pointer;
+    background:linear-gradient(150deg,#f3e7c2 0%,#ecd9a0 55%,#e3cc8a 100%);
+    box-shadow:0 6px 18px rgba(120,95,30,.16),inset 0 1px 0 rgba(255,255,255,.08);
+    color:var(--ink);font-family:inherit;padding:16px 8px 14px;min-height:132px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center
+  }
+  .cattile:active{transform:scale(.97);border-color:var(--gold)}
+  .cattile svg{width:46px;height:46px;stroke:#d6ad47;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .cattile .cn{font-size:16px;font-weight:800;line-height:1.25}
+  .cattile .cs{font-size:11.5px;color:#8a6a1f;font-weight:700;letter-spacing:.3px;line-height:1.2}
+  .payrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .payrow .cattile{min-height:120px}
+  .cattile.wide{grid-column:1 / -1;min-height:110px}
+  .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{
+    border:1.5px solid var(--line);background:var(--card);border-radius:999px;
+    padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--ink)
+  }
+  .cat.on{background:var(--accent);border-color:var(--accent);color:#241a05}
+  .item{
+    display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px
+  }
+  .item .thumb{width:56px;height:56px;border-radius:14px;object-fit:cover;flex-shrink:0;background:var(--accent-soft)}
+  .item .info{flex:1;min-width:0}
+  .item .name{font-size:15px;font-weight:700}
+  .item .desc{font-size:12px;color:var(--muted);margin-top:2px}
+  .item .price{font-size:14px;color:var(--gold);font-weight:800;margin-top:3px}
+  .qty{display:flex;align-items:center;gap:10px}
+  .qty button{
+    width:30px;height:30px;border-radius:50%;border:none;background:var(--accent-soft);
+    color:var(--accent);font-size:18px;font-weight:800;cursor:pointer
+  }
+  .qty .n{font-size:16px;font-weight:800;min-width:16px;text-align:center}
+
+  .cart-bar{
+    position:sticky;bottom:0;margin-top:auto;padding-top:12px;background:var(--bg);
+  }
+  .cart-btn{
+    width:100%;border:none;border-radius:18px;padding:17px;font-size:16.5px;font-weight:800;
+    background:var(--accent);color:#241a05;cursor:pointer;box-shadow:var(--shadow);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .cart-btn .total{background:rgba(255,255,255,.22);border-radius:999px;padding:4px 14px}
+
+  /* ---------- toast / modal ---------- */
+  .modal-wrap{
+    position:fixed;inset:0;background:rgba(3,9,6,.6);display:none;
+    align-items:center;justify-content:center;padding:24px;z-index:10
+  }
+  .modal-wrap.show{display:flex}
+  .modal{
+    background:var(--card);border-radius:24px;padding:30px 24px;text-align:center;
+    max-width:340px;width:100%;box-shadow:var(--shadow)
+  }
+  .modal .big{font-size:52px;margin-bottom:10px}
+  .modal h3{font-size:20px;font-weight:800;margin-bottom:8px}
+  .modal p{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .modal button{
+    width:100%;border:none;border-radius:14px;padding:14px;font-size:15.5px;
+    font-weight:800;cursor:pointer;font-family:inherit
+  }
+  .modal .yes{background:var(--accent);color:#241a05;margin-bottom:10px}
+  .modal .no{background:var(--accent-soft);color:var(--accent)}
+
+  .toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:var(--ink);color:#fff;border-radius:999px;padding:13px 26px;
+    font-size:14.5px;font-weight:700;opacity:0;transition:all .3s;z-index:20;white-space:nowrap
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .empty-menu{grid-column:1/-1;text-align:center;color:var(--muted);font-size:17px;font-weight:800;padding:46px 10px;border:1.5px dashed var(--line);border-radius:20px;background:var(--card)}
+</style>
+</head>
+<body>
+
+<!-- ======== شاشة اللغة ======== -->
+<div class="screen" id="s-lang">
+  <div class="topbar">
+    <span class="table-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d6ad47" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h16M6 10v9M18 10v9M8 10V4h8v6"/></svg> <span data-t="table">طاولة</span> <span class="num" id="langTable">23</span></span>
+  </div>
+  <div class="brand">
+    <div class="logo-ring" style="background:#fff"><img src="../icon-512.png" alt="الاستاذ" style="width:92%;height:auto;border-radius:50%"></div>
+    <h1>الاستاذ</h1>
+    <p data-t="tagline">اطلب من طاولتك بدون انتظار</p>
+  </div>
+  <div class="lang-title" data-t="chooseLang">اختر اللغة</div>
+  <div class="lang-sub">Choose your preferred language</div>
+
+  <div class="lang-card" onclick="setLang('ar')">
+    <span class="badge">ع</span>
+    <span class="names"><span class="main">العربية</span><br><span class="alt">Arabic</span></span>
+    <span class="go">‹</span>
+  </div>
+  <div class="lang-card" onclick="setLang('en')">
+    <span class="badge">EN</span>
+    <span class="names"><span class="main">English</span><br><span class="alt">الإنجليزية</span></span>
+    <span class="go">‹</span>
+  </div>
+
+  <div class="footer">Powered by <b>الاستاذ</b></div>
+</div>
+
+<!-- ======== الشاشة الرئيسية ======== -->
+<div class="screen" id="s-home">
+  <div class="topbar">
+    <button class="lang-pill" onclick="toggleLang()" id="langToggle">EN</button>
+    <span class="table-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d6ad47" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h16M6 10v9M18 10v9M8 10V4h8v6"/></svg> <span data-t="table">طاولة</span> <span class="num" id="homeTable">23</span></span>
+  </div>
+  <div class="brand">
+    <a class="rate-pill" aria-label="تقييم" id="rateBtn" style="display:none" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span data-t="rate">تقييم</span></a>
+    <div class="logo-ring" style="background:#fff"><img src="../icon-512.png" alt="الاستاذ" style="width:92%;height:auto;border-radius:50%"></div>
+    <h1>الاستاذ</h1>
+    <p data-t="tagline2">اطلب أو نادِ النادل بضغطة واحدة</p>
+  </div>
+
+  <div class="hero">
+    <div class="hello" data-t="welcome">أهلاً بيك 👋</div>
+    <div class="table-big"><span data-t="table">طاولة</span> <span id="heroTable">23</span></div>
+    <div class="hint" data-t="heroHint">كل اللي تحتاجه من مكانك</div>
+  </div>
+
+  <div class="actions">
+    <button class="action" onclick="openMenu()">
+      <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d6ad47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c3-1.5 6-1.5 8 0v14c-2-1.5-5-1.5-8 0z"/><path d="M22 5c-3-1.5-6-1.5-8 0v14c2-1.5 5-1.5 8 0z"/></svg></span>
+      <span class="txt"><span class="t" data-t="menu">قائمة الطعام</span><br><span class="s" data-t="menuSub">تصفح الأصناف واطلب</span></span>
+      <span class="chev">‹</span>
+    </button>
+    <button class="action" onclick="ask('bill')">
+      <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d6ad47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6"/></svg></span>
+      <span class="txt"><span class="t" data-t="bill">طلب الفاتورة</span><br><span class="s" data-t="billSub">كاشير أو دفع إلكتروني</span></span>
+      <span class="chev">‹</span>
+    </button>
+  </div>
+
+  <div class="footer">Powered by <b>الاستاذ</b></div>
+</div>
+
+<!-- ======== القائمة ======== -->
+<div class="screen" id="s-menu">
+  <div class="menu-head">
+    <button class="back-btn" onclick="menuBack()">›</button>
+    <h2 id="menuH" data-t="menuTitle">قائمة الطعام</h2>
+    <span class="table-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d6ad47" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h16M6 10v9M18 10v9M8 10V4h8v6"/></svg> <span id="menuTable">23</span></span>
+  </div>
+  <div class="catgrid" id="cats"></div>
+  <div id="items" style="display:none"></div>
+  <div class="cart-bar">
+    <button class="cart-btn" onclick="placeOrder()">
+      <span data-t="sendOrder">إرسال الطلب</span>
+      <span class="total"><span id="cartTotal">0</span> <span data-t="sar">ر.س</span></span>
+    </button>
+  </div>
+</div>
+
+<!-- ======== تأكيد ======== -->
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal">
+    <div class="big" id="modalIcon"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#d6ad47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <button class="yes" onclick="confirmAsk()" id="modalYes"></button>
+    <button class="no" onclick="closeModal()" id="modalNo"></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- الترجمة ---------- */
+const T = {
+  ar: {
+    dir:'rtl', toggle:'EN',
+    table:'طاولة', tagline:'اطلب من طاولتك بدون انتظار', tagline2:'اطلب من طاولتك بضغطة واحدة',
+    chooseLang:'اختر اللغة', welcome:'أهلاً بيك', heroHint:'كل اللي تحتاجه من مكانك',
+    rate:'تقييم', menu:'قائمة الطعام', menuSub:'تصفح الأصناف واطلب',
+        bill:'طلب الفاتورة', billSub:'اطلب الحساب من مكانك',
+    menuTitle:'قائمة الطعام', sendOrder:'إرسال الطلب', sar:'ر.س',
+        billQ:'طلب الفاتورة', billD:'هنجهزلك الفاتورة حالاً', cash:'كاش', cashEn:'Cash', card:'شبكة', cardEn:'Card',
+    yes:'تأكيد', no:'رجوع',
+    billOk:'طلب الفاتورة اتسجل ✓',
+    orderOk:'طلبك اتبعت للكاشير ✓', empty:'السلة فاضية',
+    cats:{hot:'مشروبات ساخنة', cold:'مشروبات باردة', shisha:'شيشة', dessert:'حلويات'}
+  },
+  en: {
+    dir:'ltr', toggle:'ع',
+    table:'Table', tagline:'Order from your table, no waiting', tagline2:'Order from your table in one tap',
+    chooseLang:'Choose language', welcome:'Welcome', heroHint:'Everything you need, right from your seat',
+    rate:'Rate us', menu:'Food Menu', menuSub:'Browse items and order',
+        bill:'Request Bill', billSub:'Ask for your bill from your seat',
+    menuTitle:'Food Menu', sendOrder:'Send Order', sar:'SAR',
+        billQ:'Request the bill', billD:'We will prepare your bill right away', cash:'Cash', cashEn:'كاش', card:'Card', cardEn:'شبكة',
+    yes:'Confirm', no:'Back',
+    billOk:'Bill requested ✓',
+    orderOk:'Order sent to the cashier ✓', empty:'Cart is empty',
+    cats:{hot:'Hot Drinks', cold:'Cold Drinks', shisha:'Shisha', dessert:'Desserts'}
+  }
+};
+
+/* ---------- قائمة تجريبية ---------- */
+const MENU = [];
+const CAT_ICONS = {};
+const CAT_KEYS = [];
+const CAT_EN = [];
+const CAT_AR = [];
+let inCat=false;
+/* رابط تقييم جوجل ماب: ضع رابط write-a-review هنا لتظهر النجمة */
+const REVIEW_URL = '';
+
+let lang='ar', table=23, curCat=0, cart={}, pending=null;
+/* إرسال الطلب لشاشة الطاقم عن طريق Apps Script */
+const EXEC_URL='https://script.google.com/macros/s/AKfycbwK1Ycmtm-D1yz_T3xaIC6VVDlvum0JinWdsdqKliC9on4VH5uWULe5NWQekNgsSNHyoA/exec';
+function sendToStaff(payload){
+  try{
+    fetch(EXEC_URL+'?api=addRequest&p='+encodeURIComponent(JSON.stringify(payload)),{method:'GET',mode:'no-cors',keepalive:true,cache:'no-store'}).catch(function(){});
+  }catch(e){}
+  pushNtfy(payload);
+}
+
+/* إشعار فوري للتابلت عبر ntfy (يُرسل من متصفح العميل مباشرة) */
+const STAFF_URL = 'https://se7s4g-ux.github.io/al-ustaz/';
+function pushNtfy(payload){
+  try{
+    const titles = {order:'طلب جديد', bill:'طلب فاتورة'};
+    const title = (titles[payload.type]||'طلب جديد') + ' — طاولة ' + payload.table;
+    const msg = payload.type==='order'
+      ? ('الإجمالي: ' + (payload.total||0) + ' ر.س — افتح شاشة الطلبات')
+      : (payload.type==='bill' && payload.items && payload.items[0] ? ('الدفع: ' + payload.items[0].n + ' — افتح شاشة الطلبات') : 'افتح شاشة الطلبات');
+    fetch('https://ntfy.sh/', {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({
+        topic:'ustaz-orders-9rve3lu05o',
+        title:title, message:msg,
+        click:STAFF_URL, priority:5, tags:['rotating_light']
+      })
+    }).catch(()=>{});
+  }catch(e){}
+}
+
+
+/* ---------- من رابط الـQR: ?t=23 ---------- */
+const SERVER_TABLE = 0;
+if(SERVER_TABLE) table = SERVER_TABLE;
+const qp = new URLSearchParams(location.search);
+if(qp.get('t')) table = +qp.get('t') || table;
+
+function applyLang(){
+  (function(){ const b=document.getElementById('rateBtn'); if(b){ if(REVIEW_URL){ b.href=REVIEW_URL; b.style.display='flex'; } else b.style.display='none'; } })();
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = t.dir;
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const k = el.dataset.t;
+    if(t[k]) el.textContent = t[k];
+  });
+  document.getElementById('langToggle').textContent = t.toggle;
+  ['langTable','homeTable','heroTable','menuTable'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.textContent = table;
+  });
+  renderCats(); renderItems();
+}
+function setLang(l){ lang=l; applyLang(); go('s-home'); }
+function toggleLang(){ lang = lang==='ar'?'en':'ar'; applyLang(); }
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ---------- القائمة ---------- */
+function renderCats(){
+  const el = document.getElementById('cats'); el.innerHTML='';
+  if(!MENU.length){ el.innerHTML='<div class="empty-menu">'+(lang==='ar'?'المنيو قريباً ✨':'Menu coming soon ✨')+'</div>'; }
+  MENU.forEach((c,ci)=>{
+    const b = document.createElement('button');
+    const last = (ci===MENU.length-1) && (MENU.length%2===1);
+    b.className = 'cattile' + (last?' wide':'');
+    const ar = CAT_AR[ci]||c.ar, en = CAT_EN[ci]||c.en||c.ar;
+    b.innerHTML = '<svg viewBox="0 0 24 24">'+(CAT_ICONS[CAT_KEYS[ci]]||'')+'</svg><span class="cn">'+(lang==='ar'?ar:en)+'</span><span class="cs">'+(lang==='ar'?en:ar)+'</span>';
+    b.onclick = ()=>openCat(ci);
+    el.appendChild(b);
+  });
+  updateHead();
+}
+function updateHead(){
+  const h=document.getElementById('menuH'); if(!h) return;
+  if(!MENU.length){ h.textContent = T[lang].menuTitle; return; }
+  h.textContent = inCat ? (lang==='ar'?(CAT_AR[curCat]||MENU[curCat].ar):(CAT_EN[curCat]||MENU[curCat].en)) : T[lang].menuTitle;
+}
+function showGrid(){
+  inCat=false;
+  document.getElementById('cats').style.display='grid';
+  document.getElementById('items').style.display='none';
+  updateHead(); window.scrollTo(0,0);
+}
+function openCat(ci){
+  curCat=ci; inCat=true;
+  document.getElementById('cats').style.display='none';
+  document.getElementById('items').style.display='block';
+  renderItems(); updateHead(); window.scrollTo(0,0);
+}
+function openMenu(){ showGrid(); go('s-menu'); }
+function menuBack(){ if(inCat) showGrid(); else go('s-home'); }
+function renderItems(){
+  const t = T[lang];
+  const el = document.getElementById('items'); el.innerHTML='';
+  if(!MENU.length || !MENU[curCat]) return;
+  MENU[curCat].items.forEach((it,i)=>{
+    const key = curCat+'_'+i;
+    const q = cart[key]||0;
+    const row = document.createElement('div');
+    row.className='item';
+    const img = it.img ? `<img class="thumb" loading="lazy" src="${it.img}" alt="">` : '';
+    row.innerHTML = `${img}<div class="info"><div class="name">${it.n}</div>
+      ${it.d?`<div class="desc">${it.d}</div>`:''}
+      <div class="price">${it.p} ${t.sar}</div></div>
+      <div class="qty"><button onclick="chg('${key}',-1)">−</button>
+      <span class="n" id="q_${key}">${q}</span>
+      <button onclick="chg('${key}',1)">+</button></div>`;
+    el.appendChild(row);
+  });
+  updateTotal();
+}
+function chg(key,d){
+  const wasEmpty = Object.keys(cart).length===0;
+  cart[key] = Math.max(0,(cart[key]||0)+d);
+  if(d>0 && wasEmpty){ try{ fetch(EXEC_URL+'?api=tableStart&t='+table,{method:'GET',mode:'no-cors',keepalive:true,cache:'no-store'}).catch(function(){}); }catch(e){} }
+  if(cart[key]===0) delete cart[key];
+  const qEl = document.getElementById('q_'+key);
+  if(qEl) qEl.textContent = cart[key]||0;
+  updateTotal();
+}
+let total=0;
+function updateTotal(){
+  total=0;
+  Object.entries(cart).forEach(([k,q])=>{
+    const [c,i]=k.split('_');
+    total += MENU[+c].items[+i].p*q;
+  });
+  total = Math.round(total*100)/100;
+  document.getElementById('cartTotal').textContent = total;
+}
+function placeOrder(){
+  const t=T[lang];
+  if(total===0){ toast(t.empty); return; }
+  const items=[];
+  Object.entries(cart).forEach(([k,q])=>{ const [c,i]=k.split('_'); items.push({n:MENU[+c].items[+i].n,q}); });
+  sendToStaff({type:'order', table, items, total});
+  toast(t.orderOk); cart={}; renderItems();
+  setTimeout(()=>go('s-home'),900);
+}
+
+/* ---------- نداء / فاتورة ---------- */
+function ask(kind){
+  const t=T[lang]; pending=kind;
+  document.getElementById('modalIcon').innerHTML = '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#d6ad47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6"/></svg>';
+  document.getElementById('modalYes').style.display = 'block';
+  document.getElementById('modalTitle').textContent = t.billQ;
+  document.getElementById('modalText').textContent = t.billD;
+  document.getElementById('modalYes').textContent = t.yes;
+  document.getElementById('modalNo').textContent = t.no;
+  document.getElementById('modalWrap').classList.add('show');
+}
+function closeModal(){ document.getElementById('modalWrap').classList.remove('show'); }
+function confirmAsk(){
+  const t=T[lang];
+  closeModal();
+  sendToStaff(pending==='bill'?{type:'bill',table,items:[]}:{type:pending, table});
+  toast(t.billOk);
+}
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+/* ---------- شاشة البداية للمعاينة: ?screen=lang|home|menu ---------- */
+applyLang();
+const s = qp.get('screen');
+if(s==='home'){ go('s-home'); }
+else if(s==='menu'){ openMenu(); }
+else if(s==='cat'){ openCat(+(qp.get('c')||0)); go('s-menu'); }
+else if(s==='home-en'){ lang='en'; applyLang(); go('s-home'); }
+else { go('s-lang'); }
+</script>
+</body>
+</html>
