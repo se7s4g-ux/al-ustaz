@@ -341,30 +341,7 @@ function sendToStaff(payload){
   try{
     fetch(EXEC_URL+'?api=addRequest&p='+encodeURIComponent(JSON.stringify(payload)),{method:'GET',mode:'no-cors',keepalive:true,cache:'no-store'}).catch(function(){});
   }catch(e){}
-  pushNtfy(payload);
 }
-
-/* إشعار فوري للتابلت عبر ntfy (يُرسل من متصفح العميل مباشرة) */
-const STAFF_URL = 'https://se7s4g-ux.github.io/al-ustaz/';
-function pushNtfy(payload){
-  try{
-    const titles = {order:'طلب جديد', bill:'طلب فاتورة'};
-    const title = (titles[payload.type]||'طلب جديد') + ' — طاولة ' + payload.table;
-    const msg = payload.type==='order'
-      ? ('الإجمالي: ' + (payload.total||0) + ' جنيه — افتح شاشة الطلبات')
-      : (payload.type==='bill' && payload.items && payload.items[0] ? ('الدفع: ' + payload.items[0].n + ' — افتح شاشة الطلبات') : 'افتح شاشة الطلبات');
-    fetch('https://ntfy.sh/', {
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({
-        topic:'ustaz-orders-9rve3lu05o',
-        title:title, message:msg,
-        click:STAFF_URL, priority:5, tags:['rotating_light']
-      })
-    }).catch(()=>{});
-  }catch(e){}
-}
-
 
 /* ---------- من رابط الـQR: ?t=23 ---------- */
 const SERVER_TABLE = 0;
