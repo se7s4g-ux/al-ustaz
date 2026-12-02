@@ -276,7 +276,7 @@
   <div class="cart-bar">
     <button class="cart-btn" onclick="placeOrder()">
       <span data-t="sendOrder">إرسال الطلب</span>
-      <span class="total"><span id="cartTotal">0</span> <span data-t="sar">ر.س</span></span>
+      <span class="total"><span id="cartTotal">0</span> <span data-t="sar">جنيه</span></span>
     </button>
   </div>
 </div>
@@ -302,7 +302,7 @@ const T = {
     chooseLang:'اختر اللغة', welcome:'أهلاً بيك', heroHint:'كل اللي تحتاجه من مكانك',
     rate:'تقييم', menu:'قائمة الطعام', menuSub:'تصفح الأصناف واطلب',
         bill:'طلب الفاتورة', billSub:'اطلب الحساب من مكانك',
-    menuTitle:'قائمة الطعام', sendOrder:'إرسال الطلب', sar:'ر.س',
+    menuTitle:'قائمة الطعام', sendOrder:'إرسال الطلب', sar:'جنيه',
         billQ:'طلب الفاتورة', billD:'هنجهزلك الفاتورة حالاً', cash:'كاش', cashEn:'Cash', card:'شبكة', cardEn:'Card',
     yes:'تأكيد', no:'رجوع',
     billOk:'طلب الفاتورة اتسجل ✓',
@@ -315,7 +315,7 @@ const T = {
     chooseLang:'Choose language', welcome:'Welcome', heroHint:'Everything you need, right from your seat',
     rate:'Rate us', menu:'Food Menu', menuSub:'Browse items and order',
         bill:'Request Bill', billSub:'Ask for your bill from your seat',
-    menuTitle:'Food Menu', sendOrder:'Send Order', sar:'SAR',
+    menuTitle:'Food Menu', sendOrder:'Send Order', sar:'EGP',
         billQ:'Request the bill', billD:'We will prepare your bill right away', cash:'Cash', cashEn:'كاش', card:'Card', cardEn:'شبكة',
     yes:'Confirm', no:'Back',
     billOk:'Bill requested ✓',
@@ -325,11 +325,11 @@ const T = {
 };
 
 /* ---------- قائمة تجريبية ---------- */
-const MENU = [];
-const CAT_ICONS = {};
-const CAT_KEYS = [];
-const CAT_EN = [];
-const CAT_AR = [];
+const MENU = [{"ar": "القهوة", "en": "Coffee", "items": [{"n": "اسبريسو", "d": "", "p": 25.0, "img": ""}, {"n": "قهوة تركي", "d": "", "p": 25.0, "img": ""}, {"n": "أمريكانو", "d": "", "p": 30.0, "img": ""}, {"n": "كورتادو", "d": "", "p": 35.0, "img": ""}, {"n": "كابتشينو", "d": "", "p": 40.0, "img": ""}, {"n": "لاتيه", "d": "", "p": 40.0, "img": ""}, {"n": "فلات وايت", "d": "", "p": 40.0, "img": ""}, {"n": "موكا", "d": "", "p": 45.0, "img": ""}, {"n": "سبانيش لاتيه", "d": "", "p": 50.0, "img": ""}]}, {"ar": "الشاي والأعشاب", "en": "Tea & Herbs", "items": [{"n": "شاي", "d": "", "p": 15.0, "img": ""}, {"n": "شاي بالنعناع", "d": "", "p": 20.0, "img": ""}, {"n": "نعناع", "d": "", "p": 20.0, "img": ""}, {"n": "ينسون", "d": "", "p": 20.0, "img": ""}, {"n": "كركديه", "d": "", "p": 20.0, "img": ""}, {"n": "زنجبيل", "d": "", "p": 20.0, "img": ""}, {"n": "قرفة", "d": "", "p": 25.0, "img": ""}]}, {"ar": "المشروبات الباردة", "en": "Cold Drinks", "items": [{"n": "مياه معدنية", "d": "", "p": 10.0, "img": ""}, {"n": "مشروب غازي", "d": "", "p": 20.0, "img": ""}, {"n": "ليمون بالنعناع", "d": "", "p": 30.0, "img": ""}, {"n": "عصير برتقال", "d": "", "p": 35.0, "img": ""}, {"n": "عصير مانجو", "d": "", "p": 40.0, "img": ""}, {"n": "آيس لاتيه", "d": "", "p": 45.0, "img": ""}, {"n": "آيس موكا", "d": "", "p": 50.0, "img": ""}, {"n": "ميلك شيك", "d": "", "p": 50.0, "img": ""}]}];
+const CAT_ICONS = {"coffee": "<path d=\"M10 4c6 4-2 10 4 16\"/><ellipse cx=\"12\" cy=\"12\" rx=\"5.5\" ry=\"8.5\" transform=\"rotate(35 12 12)\"/>", "hot": "<path d=\"M5 11h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z\"/><path d=\"M17 12h1.5a2.5 2.5 0 0 1 0 5H17M8 3c-1 1 1 2 0 4M12 3c-1 1 1 2 0 4\"/>", "cold": "<path d=\"M6 6h12l-1.5 14h-9z\"/><path d=\"M8 11h8M14 6l2.5-4\"/><circle cx=\"10\" cy=\"15\" r=\"1\"/>"};
+const CAT_KEYS = ["coffee", "hot", "cold"];
+const CAT_EN = ["Coffee", "Tea & Herbs", "Cold Drinks"];
+const CAT_AR = ["القهوة", "الشاي والأعشاب", "المشروبات الباردة"];
 let inCat=false;
 /* رابط تقييم جوجل ماب: ضع رابط write-a-review هنا لتظهر النجمة */
 const REVIEW_URL = '';
@@ -351,7 +351,7 @@ function pushNtfy(payload){
     const titles = {order:'طلب جديد', bill:'طلب فاتورة'};
     const title = (titles[payload.type]||'طلب جديد') + ' — طاولة ' + payload.table;
     const msg = payload.type==='order'
-      ? ('الإجمالي: ' + (payload.total||0) + ' ر.س — افتح شاشة الطلبات')
+      ? ('الإجمالي: ' + (payload.total||0) + ' جنيه — افتح شاشة الطلبات')
       : (payload.type==='bill' && payload.items && payload.items[0] ? ('الدفع: ' + payload.items[0].n + ' — افتح شاشة الطلبات') : 'افتح شاشة الطلبات');
     fetch('https://ntfy.sh/', {
       method:'POST',
