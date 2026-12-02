@@ -15,7 +15,7 @@ self.addEventListener('push',e=>{
       for(const x of fresh){
         const title=(x.type==='order'?'🛎 طلب جديد':x.type==='waiter'?'🔔 نداء نادل':'🧾 طلب فاتورة')+' — طاولة '+x.table;
         let body='افتح التطبيق';
-        if(x.type==='order'&&x.items&&x.items.length){ body=x.items.map(i=>i.q+'× '+i.n).join('، ')+' — '+x.total+' ر.س'; }
+        if(x.type==='order'&&x.items&&x.items.length){ body=x.items.map(i=>i.q+'× '+i.n).join('، ')+' — '+x.total+' جنيه'; }
         else if(x.type==='bill'&&x.items&&x.items[0]){ body='الدفع: '+x.items[0].n; }
         await self.registration.showNotification(title,{body:body,tag:'ustaz-'+x.id,renotify:false,requireInteraction:true,vibrate:[300,120,300,120,300],icon:OV_ICON,lang:'ar',dir:'rtl'});
         shown++;
